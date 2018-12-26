@@ -22,92 +22,25 @@
  * SOFTWARE.
  */
 
-const path = require('path');
-const log = require('fancy-log');
 const gulp = require('gulp');
-const jasmine = require('gulp-jasmine');
-const babel = require('gulp-babel');
-const del = require('del');
-const eslint = require('gulp-eslint');
-const conventionalChangelog = require('gulp-conventional-changelog');
-const git = require('gulp-git');
-const bump = require('gulp-bump');
-const runSequence = require('run-sequence');
+const clean = require('./scripts/clean');
+const lint = require('./scripts/lint');
+const build = require('./scripts/build');
+const test = require('./scripts/test');
+const release = require('./scripts/release');
+const changelog = require('./scripts/changelog');
 
-const ROOT = __dirname;
-const SRC = path.join(ROOT, 'src');
-const TEST = path.join(ROOT, 'test');
-const DIST = path.join(ROOT, 'dist');
+const prebuild = gulp.series(clean, lint);
+const pretest = gulp.series(prebuild, build);
+const prerelease = gulp.series(pretest, test);
 
-gulp.task('test', ['build'], () => {
-  const src = [
-    path.join(TEST, 'base.spec.js'),
-    path.join(TEST, '**', '*.spec.js'),
-  ];
-
-  return gulp.src(src).pipe(jasmine());
-});
-
-gulp.task('clean', () => {
-  return del([DIST]);
-});
-
-gulp.task('build', ['clean', 'lint'], () => {
-  return gulp.src(path.join(SRC, '*.js'))
-      .pipe(babel())
-      .pipe(gulp.dest(DIST));
-});
-
-gulp.task('lint', () => {
-  const src = [
-    path.join(ROOT, '*.js'),
-    path.join(SRC, '**', '*.js'),
-    path.join(TEST, '**', '*.js'),
-  ];
-
-  return gulp.src(src)
-      .pipe(eslint())
-      .pipe(eslint.format())
-      .pipe(eslint.failAfterError());
-});
-
-gulp.task('changelog', () => {
-  const changelog = path.join(ROOT, 'CHANGELOG.md');
-  return gulp.src(changelog, {buffer: false})
-      .pipe(conventionalChangelog({
-        releaseCount: 0,
-      }))
-      .pipe(gulp.dest(ROOT));
-});
-
-gulp.task('commit:pre', () => {
-  const packageJson = path.join(ROOT, 'package.json');
-  return gulp.src([packageJson, DIST])
-      .pipe(git.add({args: '-f'}))
-      .pipe(git.commit('release: release version'));
-});
-
-gulp.task('commit:post', () => {
-  return gulp.src(DIST)
-      .pipe(git.rm({args: '-r'}))
-      .pipe(git.commit('release: prepare next release'));
-});
-
-gulp.task('tag', (done) => {
-  const pkg = require(path.join(ROOT, 'package.json'));
-  const version = pkg.version;
-  git.tag(`v${version}`, `release: tag version ${version}`, done);
-});
-
-['major', 'minor', 'patch'].forEach((level) => {
-  gulp.task(`bump:${level}`, () => {
-    return gulp.src(path.join(ROOT, 'package.json'))
-        .pipe(bump({type: level}))
-        .on('error', (e) => log.error(e))
-        .pipe(gulp.dest(ROOT));
-  });
-
-  gulp.task('release:' + level, ['build'], () => {
-    return runSequence(`bump:${level}`, 'commit:pre', 'tag', 'commit:post');
-  });
-});
+module.exports = {
+  'clean': clean,
+  'lint': lint,
+  'build': gulp.series(prebuild, build),
+  'test': gulp.series(pretest, test),
+  'changelog': changelog,
+  'release:patch': gulp.series(prerelease, release.patch),
+  'release:minor': gulp.series(prerelease, release.minor),
+  'release:major': gulp.series(prerelease, release.major),
+};
