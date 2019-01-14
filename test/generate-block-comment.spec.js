@@ -22,23 +22,26 @@
  * SOFTWARE.
  */
 
+const join = require('./utils/join.js');
 const generateBlockComment = require('../dist/generate-block-comment.js');
 
 describe('generateBlockComment', () => {
   it('should generate block comment from given text', () => {
-    const text =
-      `First Line\n` +
-      `\n` +
-      `Second Line`;
+    const text = join([
+      'First Line',
+      '',
+      'Second Line',
+    ]);
 
     const comment = generateBlockComment(text);
 
-    expect(comment).toEqual(
-        `/**\n` +
-        ` * First Line\n` +
-        ` *\n` +
-        ` * Second Line\n` +
-        ` */\n`
-    );
+    expect(comment).toEqual(join([
+      '/**',
+      ' * First Line',
+      ' *',
+      ' * Second Line',
+      ' */',
+      '',
+    ]));
   });
 });
