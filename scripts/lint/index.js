@@ -25,6 +25,7 @@
 const path = require('path');
 const gulp = require('gulp');
 const eslint = require('gulp-eslint');
+const log = require('../log');
 const config = require('../config');
 
 module.exports = function lint() {
@@ -34,6 +35,12 @@ module.exports = function lint() {
     path.join(config.test, '**', '*.js'),
     path.join(config.scripts, '**', '*.js'),
   ];
+
+  log.debug('Linting files: ');
+
+  src.forEach((input) => (
+    log.debug(`  ${input}`)
+  ));
 
   return gulp.src(src)
       .pipe(eslint())
