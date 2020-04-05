@@ -22,13 +22,13 @@
  * SOFTWARE.
  */
 
-const path = require('path');
-const gulp = require('gulp');
-const babel = require('gulp-babel');
-const config = require('../config');
+const rollup = require('rollup');
+const config = require('./rollup.config');
 
 module.exports = function build() {
-  return gulp.src(path.join(config.src, '**', '*.js'))
-      .pipe(babel())
-      .pipe(gulp.dest(config.dist));
+  return rollup.rollup(config).then((bundle) => (
+    Promise.all(config.output.map((output) => (
+      bundle.write(output)
+    )))
+  ));
 };
