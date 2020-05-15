@@ -32,6 +32,7 @@ const gulp = require('gulp');
 const clean = require('./scripts/clean');
 const lint = require('./scripts/lint');
 const build = require('./scripts/build');
+const watch = require('./scripts/watch');
 const test = require('./scripts/test');
 const release = require('./scripts/release');
 const changelog = require('./scripts/changelog');
@@ -44,6 +45,7 @@ module.exports = {
   'clean': clean,
   'lint': lint,
   'build': gulp.series(prebuild, build),
+  'watch': watch,
   'test': gulp.series(pretest, test.test),
   'tdd': gulp.series(pretest, test.tdd),
   'changelog': changelog,
