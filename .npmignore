@@ -35,5 +35,6 @@ node_modules/
 /.eslintignore
 /.gitattributes
 /.github
+/.npmrc
 /.nvmrc
 /.travis.yml
